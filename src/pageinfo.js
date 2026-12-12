@@ -10,9 +10,9 @@ const span = (className, text) => {
   return el;
 };
 
-const link = (className, href, text, title = "") => {
+// 링크 색은 common.css 의 .pageinfo-info a
+const link = (href, text, title = "") => {
   const el = document.createElement("a");
-  el.className = className;
   el.href = href;
   el.target = "_blank";
   el.rel = "noopener noreferrer";
@@ -26,44 +26,39 @@ const renderRows = (dl, rows) => {
   dl.replaceChildren();
   for (const [label, values, ddClass = ""] of rows) {
     const dt = document.createElement("dt");
-    dt.className = "text-neutral-500";
     dt.textContent = label;
     const dd = document.createElement("dd");
-    dd.className = ddClass;
+    if (ddClass) dd.className = ddClass;
     dd.append(...values);
     dl.append(dt, dd);
   }
 };
 
-// 패키지 이름 + 버전 목록, 항목 단위로 줄을 넘기고
-// 한 줄보다 긴 항목만 min-w-0 으로 줄여 안에서 줄바꿈한다(좁은 화면)
-const LIST = "flex flex-wrap gap-x-4";
+// 패키지 이름 + 버전 목록 (줄바꿈 규칙은 common.css 의 .pageinfo-list)
+const LIST = "pageinfo-list";
 const depItems = (deps = {}) =>
   Object.entries(deps).map(([name, version]) => {
-    const item = span("min-w-0", `${name} `);
-    item.append(span("text-onedark-green", version));
+    const item = span("", `${name} `);
+    item.append(span("pageinfo-ver", version));
     return item;
   });
 
 export const renderBuildInfo = (dl, info, repository) => {
   const url = commitUrl(repository, info.hash);
   const hash = url
-    ? link("text-onedark-blue", url, shortHash(info.hash), info.hash)
+    ? link(url, shortHash(info.hash), info.hash)
     : span("", shortHash(info.hash));
 
   renderRows(dl, [
-    [
-      "version",
-      [span("rounded-sm bg-onedark-yellow px-2 text-onedark-black", info.tag)],
-    ],
+    ["version", [span("pageinfo-tag", info.tag)]],
     ["commit", [hash, " ", info.message]],
-    ["committed", [span("text-onedark-cyan", formatIsoDate(info.date))]],
+    ["committed", [span("pageinfo-date", formatIsoDate(info.date))]],
     [
       "built",
       [
-        span("text-onedark-cyan", info.built),
+        span("pageinfo-date", info.built),
         " · ",
-        span("text-onedark-purple", info.runtime),
+        span("pageinfo-meta", info.runtime),
       ],
     ],
   ]);
@@ -73,14 +68,14 @@ export const renderPackageInfo = (dl, pkg) => {
   // https://github.com/owner/name -> owner/name
   const repo = pkg.repository.replace(/^https?:\/\/[^/]+\//, "");
   // 좁은 화면에서 '/' 뒤에서 줄바꿈되도록 <wbr> 를 넣는다
-  const repoLink = link("text-onedark-blue", pkg.repository, "");
+  const repoLink = link(pkg.repository, "");
   const parts = repo.split("/");
   parts.forEach((part, i) => {
     if (i > 0) repoLink.append(document.createElement("wbr"));
     repoLink.append(i < parts.length - 1 ? `${part}/` : part);
   });
   const scripts = Object.entries(pkg.scripts ?? {}).map(([name, cmd]) => {
-    const el = span("text-onedark-purple", name);
+    const el = span("pageinfo-meta", name);
     el.title = cmd;
     return el;
   });
@@ -89,11 +84,11 @@ export const renderPackageInfo = (dl, pkg) => {
     [
       "name",
       [
-        span("font-bold", pkg.name),
+        span("pageinfo-name", pkg.name),
         " ",
-        span("text-onedark-green", pkg.version),
+        span("pageinfo-ver", pkg.version),
         " · ",
-        span("text-onedark-purple", pkg.license),
+        span("pageinfo-meta", pkg.license),
       ],
     ],
     ["repo", [repoLink]],

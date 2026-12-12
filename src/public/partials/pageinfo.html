@@ -1,32 +1,22 @@
 <section>
-  <div class="flex flex-wrap items-center gap-x-10 gap-y-6 md:flex-nowrap">
+  <div class="pageinfo-row">
     <img
       src="/images/ysoftman.gif"
       alt="ysoftman"
       width="320"
       height="320"
-      class="w-[320px] shrink-0 rounded-lg"
+      class="pageinfo-logo"
     />
-    <div class="min-w-0 max-w-2xl">
-      <h1 class="mb-6">ysoftman's GitHub Page</h1>
-      <h2 class="mb-2 text-base font-bold">
-        <i class="ri-hammer-line"></i> build
-      </h2>
-      <dl
-        id="build_info"
-        class="grid grid-cols-[10ch_minmax(0,1fr)] gap-x-4 gap-y-1"
-      ></dl>
-      <h2 class="mt-6 mb-2 text-base font-bold">
-        <i class="ri-box-3-line"></i> package
-      </h2>
-      <dl
-        id="package_info"
-        class="grid grid-cols-[10ch_minmax(0,1fr)] gap-x-4 gap-y-1"
-      ></dl>
+    <div class="pageinfo-info">
+      <h1>ysoftman's GitHub Page</h1>
+      <h2><i class="ri-hammer-line"></i> build</h2>
+      <dl id="build_info" class="pageinfo-rows"></dl>
+      <h2><i class="ri-box-3-line"></i> package</h2>
+      <dl id="package_info" class="pageinfo-rows"></dl>
     </div>
   </div>
-  <details class="mt-6 w-fit max-w-full">
-    <summary class="cursor-pointer text-neutral-500">package.json</summary>
-    <div id="package_json" class="mt-2"></div>
+  <details class="pageinfo-details">
+    <summary>package.json</summary>
+    <div id="package_json"></div>
   </details>
 </section>

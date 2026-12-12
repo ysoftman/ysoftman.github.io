@@ -1,5 +1,4 @@
 import { $ } from "bun";
-import tailwind from "bun-plugin-tailwind";
 import { formatLocalDateTime } from "./src/buildinfo.js";
 
 async function getGitInfo() {
@@ -77,7 +76,6 @@ if (import.meta.main) {
     outdir: "dist",
     minify: true,
     splitting: true,
-    plugins: [tailwind],
     define: {
       __LAST_VERSION_TAG__: gitInfo.LAST_GIT_TAG,
       __LAST_COMMIT_HASH__: gitInfo.LAST_GIT_COMMIT_HASH,

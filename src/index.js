@@ -30,16 +30,15 @@ marked.setOptions({
   breaks: true,
 });
 const renderer = new marked.Renderer();
-// not-prose 로 prose 클래스를 적용하지 않는 영역 설정
 renderer.link = (tokens) =>
-  `<span class="not-prose"><a target="_blank" rel="noopener noreferrer" href="${tokens.href}">${tokens.text}</a></span>`;
+  `<a target="_blank" rel="noopener noreferrer" href="${tokens.href}">${tokens.text}</a>`;
 marked.use({ renderer });
 
 function md2Html(md) {
   // showdown 사용할 때
   // let html = converter.makeHtml(md);
-  // tailwind 사용으로 기본 스타일 모두 제거된다. "@tailwindcss/typography" 플러그인으로 렌더링된 md -> html 을 prose 클래스로 이쁘게 보여준다.
-  return `<article class="prose dark:prose-invert max-w-none">${marked.parse(md)}</article>`;
+  // 렌더링된 md -> html 스타일은 common.css 의 .markdown
+  return `<article class="markdown">${marked.parse(md)}</article>`;
 }
 
 function text2Html(text) {
@@ -66,7 +65,7 @@ function aTag2ImgTag(html) {
   // 연속된 image 라인은 한 줄에 수평으로 나열 (가로 폭 부족 시 줄바꿈)
   html = html.replace(/(?:<img[^>]*\/>\n?){2,}/g, (match) => {
     const imgs = match.replace(/\n/g, "");
-    return `<div class="flex flex-wrap gap-2 my-2 items-start">${imgs}</div>\n`;
+    return `<div class="img-row">${imgs}</div>\n`;
   });
   html = html.replace(/(?:\r\n|\r|\n)/g, "<br>");
   return html;
@@ -75,7 +74,7 @@ function aTag2ImgTag(html) {
 function showError(err) {
   console.error(err);
   document.getElementById("main_view").innerHTML =
-    `<h3 class="text-red-400">Failed to load page: ${err.message}</h3>`;
+    `<h3 class="error">Failed to load page: ${err.message}</h3>`;
 }
 
 function loadPage(path) {

@@ -173,7 +173,7 @@ function load(id, url, transform = (res) => res.data, lang = "bash") {
     .catch((error) => {
       console.error(error);
       if (el) {
-        el.innerHTML = `<pre class="text-red-400">Failed to load data: ${error.message}</pre>`;
+        el.innerHTML = `<pre class="error">Failed to load data: ${error.message}</pre>`;
       }
     });
 }

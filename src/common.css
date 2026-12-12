@@ -1,11 +1,107 @@
 /** biome-ignore-all lint/suspicious/noDuplicateCustomProperties: by ysoftman */
 /** biome-ignore-all lint/complexity/noImportantStyles: by ysoftman */
 
-@import "./tailwind.css";
 @import "remixicon/fonts/remixicon.css";
 
+/* 브라우저 기본 스타일 초기화 (tailwind preflight 를 쓰던 때와 같은 기준) */
+*,
+::before,
+::after,
+::backdrop {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+b,
+strong {
+  font-weight: bolder;
+}
+code,
+kbd,
+samp,
+pre {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 1em;
+}
+ol,
+ul,
+menu {
+  list-style: none;
+}
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
 :root {
-  /* 색상은 tailwind.css @theme 의 --color-onedark-* 으로 통합 관리 */
+  /* One Half Dark https://raw.githubusercontent.com/joshdick/onedark.vim/main/img/color_reference.png */
+  --color-onedark-black: #000000;
+  --color-onedark-red: #e06c75;
+  --color-onedark-green: #98c379;
+  --color-onedark-yellow: #e5c07b;
+  --color-onedark-blue: #61afef;
+  --color-onedark-purple: #c678dd;
+  --color-onedark-cyan: #56b6c2;
+  --color-onedark-white: #abb2bf;
+  --color-onedark-bright-gray: #333333;
+  --color-onedark-bg: #282c34;
+
+  --color-link: oklch(74.6% 0.16 232.661);
+  --color-muted: oklch(55.6% 0 0);
+  --color-error: oklch(70.4% 0.191 22.216);
+  --color-nav-bg: oklch(21% 0.034 264.665);
+  --color-bullet: oklch(44.6% 0.03 256.802);
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+}
+h3 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+h4 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+a {
+  color: var(--color-link);
+  font-weight: 500;
+  text-decoration: none;
 }
 
 body {
@@ -137,4 +233,205 @@ pre code {
   margin-left: -12px;
   vertical-align: super;
   opacity: 0.7;
+}
+
+/* 내비게이션 메뉴 (partials/navbar.html) */
+.nav-bar {
+  background-color: var(--color-nav-bg);
+  color: #ffffff;
+  padding: 0.5rem 2rem 0.5rem 0.5rem;
+}
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.nav-list > :not(:last-child) {
+  margin-right: 1rem;
+}
+.nav-link {
+  padding: 0.5rem 1rem;
+  transition-property: color, background-color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .nav-link:hover {
+    border-bottom: 2px solid #ffffff;
+  }
+}
+/* 현재 페이지 메뉴, hover 보다 우선 */
+.nav-link.nav-active {
+  border-bottom: 2px solid #facc15;
+}
+.nav-icon-wide {
+  display: inline-block;
+  scale: 1.25;
+}
+
+/* md -> html 렌더링 결과 (about me, projects) */
+.markdown {
+  line-height: 1.75;
+}
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+.markdown p {
+  margin: 1.25em 0;
+}
+.markdown h1 {
+  font-size: 2.25em;
+  line-height: calc(10 / 9);
+  margin-bottom: calc(8 / 9 * 1em);
+}
+.markdown h2 {
+  font-size: 1.5em;
+  line-height: calc(4 / 3);
+  margin: 2rem 0 0.75rem;
+}
+.markdown ul,
+.markdown ol {
+  margin: 1.25em 0;
+  padding-left: 1.625em;
+}
+.markdown ul {
+  list-style-type: disc;
+}
+.markdown ol {
+  list-style-type: decimal;
+}
+.markdown li ul,
+.markdown li ol {
+  margin: 0.75em 0;
+}
+.markdown li {
+  margin: 0.5em 0;
+  padding-left: 0.375em;
+  line-height: 1.2;
+}
+/* 소제목 바로 다음 요소는 위 여백 없이 (목록 여백 규칙보다 뒤에 둔다) */
+.markdown h2 + * {
+  margin-top: 0;
+}
+.markdown li::marker {
+  color: var(--color-bullet);
+}
+.markdown code {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875em;
+}
+.markdown code::before,
+.markdown code::after {
+  content: "`";
+}
+
+/* 연속된 이미지를 한 줄에 나열 (index.js aTag2ImgTag) */
+.img-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+/* pageinfo (partials/pageinfo.html, pageinfo.js) */
+.pageinfo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
+}
+@media (min-width: 48rem) {
+  .pageinfo-row {
+    flex-wrap: nowrap;
+  }
+}
+.pageinfo-logo {
+  width: 320px;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+}
+.pageinfo-info {
+  min-width: 0;
+  max-width: 42rem;
+}
+.pageinfo-info h1 {
+  margin-bottom: 1.5rem;
+}
+.pageinfo-info h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.pageinfo-info dl + h2 {
+  margin-top: 1.5rem;
+}
+.pageinfo-info a {
+  color: var(--color-onedark-blue);
+}
+.pageinfo-rows {
+  display: grid;
+  grid-template-columns: 10ch minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+}
+.pageinfo-rows dt {
+  color: var(--color-muted);
+}
+/* 패키지 이름 + 버전 목록, 항목 단위로 줄을 넘기고
+   한 줄보다 긴 항목만 min-width: 0 으로 줄여 안에서 줄바꿈한다(좁은 화면) */
+.pageinfo-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}
+.pageinfo-list > * {
+  min-width: 0;
+}
+.pageinfo-tag {
+  border-radius: 0.25rem;
+  padding: 0 0.5rem;
+  background-color: var(--color-onedark-yellow);
+  color: var(--color-onedark-black);
+}
+.pageinfo-name {
+  font-weight: 700;
+}
+.pageinfo-date {
+  color: var(--color-onedark-cyan);
+}
+.pageinfo-ver {
+  color: var(--color-onedark-green);
+}
+.pageinfo-meta {
+  color: var(--color-onedark-purple);
+}
+.pageinfo-details {
+  margin-top: 1.5rem;
+  width: fit-content;
+  max-width: 100%;
+}
+.pageinfo-details summary {
+  cursor: pointer;
+  color: var(--color-muted);
+}
+/* package.json 원본은 테두리·배경 없이 색만 입혀 보여준다 (shiki 가 pre 에 넣는 inline 배경 포함) */
+#package_json {
+  margin-top: 0.5rem;
+}
+#package_json pre {
+  border: 0;
+  background-color: transparent !important;
+}
+#package_json code {
+  padding: 0 !important;
 }

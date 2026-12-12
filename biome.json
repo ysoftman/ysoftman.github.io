@@ -12,8 +12,7 @@
       "!**/.*",
       "!dist/*",
       "!node_modules",
-      "!stylesheets/*",
-      "!**/tailwind.css"
+      "!stylesheets/*"
     ],
     "ignoreUnknown": false
   },
