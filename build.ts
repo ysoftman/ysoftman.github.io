@@ -1,5 +1,6 @@
 import { $ } from "bun";
 import tailwind from "bun-plugin-tailwind";
+import { formatLocalDateTime } from "./src/buildinfo.js";
 
 async function getGitInfo() {
   try {
@@ -65,8 +66,7 @@ if (import.meta.main) {
   if (Date().toString().includes("GMT+0000")) {
     kstOffset = 9 * 60 * 60 * 1000;
   }
-  let kstDate = new Date(Date.now() + kstOffset).toString();
-  kstDate = kstDate.replace(/GMT.*/, "");
+  const kstDate = formatLocalDateTime(new Date(Date.now() + kstOffset));
 
   await $`rm -rf dist`;
 
