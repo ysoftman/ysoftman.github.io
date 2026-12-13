@@ -10,6 +10,8 @@
     "dev": "bun serve.ts",
     "build": "bun build.ts",
     "lint": "biome lint .",
+    "changelog": "git-cliff -o CHANGELOG.md",
+    "postchangelog": "rumdl fmt --extend-disable MD013 CHANGELOG.md",
     "preview": "bun serve.ts preview"
   },
   "type": "module",

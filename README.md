@@ -40,6 +40,27 @@ bun run build
 bun run preview
 ```
 
+## CHANGELOG / 릴리스
+
+[git-cliff](https://git-cliff.org) 로 커밋 이력에서 CHANGELOG.md 와 GitHub Release 노트를 만든다. 설정은 `cliff.toml`.
+
+```bash
+# 설치
+brew install git-cliff rumdl
+
+# 다음 버전 확인(conventional commits 기준)
+git cliff --bumped-version
+
+# 새 버전 섹션을 포함해 CHANGELOG.md 갱신
+bun run changelog --tag 0.2.0
+git add CHANGELOG.md
+git commit -m "chore(release): prepare for 0.2.0"
+
+# 태그를 푸시하면 release workflow 가 git-cliff 로 GitHub Release 노트를 만든다
+git tag 0.2.0
+git push origin main 0.2.0
+```
+
 ## 빌드 배포
 
 - main 브랜치로 푸시하면 GitHub Actions 로 자동 빌드 및 배포
