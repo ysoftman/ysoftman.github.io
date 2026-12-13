@@ -43,7 +43,11 @@ filter_unconventional = false
 split_commits = false
 protect_breaking_commits = false
 # 커밋 메시지의 연속 공백을 하나로 줄인다(markdown MD064).
-commit_preprocessors = [{ pattern = " {2,}", replace = " " }]
+# @theme 같은 css at-rule 이 GitHub release 에서 사용자 멘션(contributor)으로 잡히지 않게 코드로 감싼다.
+commit_preprocessors = [
+  { pattern = " {2,}", replace = " " },
+  { pattern = '(^|\s)@([A-Za-z0-9][A-Za-z0-9-]*)', replace = '${1}`@${2}`' },
+]
 # 0.1.0 처럼 v 없는 semver 태그만 릴리스로 본다.
 tag_pattern = "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
 # 먼저 매칭되는 parser 가 적용된다.
