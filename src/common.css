@@ -424,14 +424,36 @@ pre code {
   cursor: pointer;
   color: var(--color-muted);
 }
-/* package.json 원본은 테두리·배경 없이 색만 입혀 보여준다 (shiki 가 pre 에 넣는 inline 배경 포함) */
-#package_json {
+/* changelog (pageinfo.js renderChangelog), 릴리스마다 접고 그룹/커밋은 들여 쓴다 */
+#changelog {
   margin-top: 0.5rem;
 }
-#package_json pre {
-  border: 0;
-  background-color: transparent !important;
+.changelog-release {
+  margin-left: 1rem;
 }
-#package_json code {
+.changelog-release + .changelog-release {
+  margin-top: 0.25rem;
+}
+.changelog-release > summary {
+  color: inherit;
+}
+.changelog-release h3 {
+  margin: 0.75rem 0 0.25rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.changelog-release ul {
+  margin-left: 2rem;
+}
+/* 해시 뒤로 줄이 넘어가도 메시지 시작 위치에 맞춰 들여 쓴다 */
+.changelog-release li {
+  padding-left: 8ch;
+  text-indent: -8ch;
+}
+.changelog-release a {
+  color: var(--color-onedark-blue);
+}
+.changelog-release code {
   padding: 0 !important;
+  color: var(--color-onedark-yellow);
 }

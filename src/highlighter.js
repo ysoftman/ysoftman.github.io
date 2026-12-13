@@ -1,7 +1,6 @@
 import { createHighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import bash from "shiki/langs/bash.mjs";
-import json from "shiki/langs/json.mjs";
 import vim from "shiki/langs/vim.mjs";
 import yaml from "shiki/langs/yaml.mjs";
 import nightOwl from "shiki/themes/night-owl.mjs";
@@ -12,7 +11,7 @@ export function getHighlighter() {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighterCore({
       themes: [nightOwl],
-      langs: [bash, json, vim, yaml],
+      langs: [bash, vim, yaml],
       engine: createJavaScriptRegexEngine(),
     });
   }

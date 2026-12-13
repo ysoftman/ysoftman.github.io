@@ -1,6 +1,7 @@
 import packageJSON from "../package.json";
 import { commitUrl, formatIsoDate, shortHash } from "./buildinfo.js";
-import { codeToHtml } from "./highlighter.js";
+import { splitInlineCode } from "./changelog.js";
+import { get } from "./http.js";
 
 // 값은 textContent 로만 넣는다(커밋 메시지 등이 HTML 로 해석되지 않도록)
 const span = (className, text) => {
@@ -98,7 +99,76 @@ export const renderPackageInfo = (dl, pkg) => {
   ]);
 };
 
-export const loadPageInfo = async () => {
+// 커밋 메시지의 `@theme` 같은 백틱 부분은 code 로, 나머지는 텍스트로 넣는다
+const messageNodes = (message) =>
+  splitInlineCode(message).map((part) => {
+    if (!part.code) return part.text;
+    const el = document.createElement("code");
+    el.textContent = part.text;
+    return el;
+  });
+
+const commitItem = (commit, repository) => {
+  const li = document.createElement("li");
+  const url = commitUrl(repository, commit.id);
+  li.append(
+    url
+      ? link(url, shortHash(commit.id), commit.id)
+      : span("", shortHash(commit.id)),
+    " ",
+  );
+  if (commit.breaking) li.append(span("error", "[breaking]"), " ");
+  if (commit.scope) li.append(span("pageinfo-meta", `(${commit.scope})`), " ");
+  li.append(...messageNodes(commit.message));
+  return li;
+};
+
+// releases: build.ts 가 만든 changelog.json (unreleased 또는 최신 릴리스 하나)
+export const renderChangelog = (el, releases, repository) => {
+  if (releases.length === 0) {
+    el.replaceChildren(span("pageinfo-meta", "no changelog"));
+    return;
+  }
+  el.replaceChildren(
+    ...releases.map((release, i) => {
+      const count = release.groups.reduce((n, g) => n + g.commits.length, 0);
+      const summary = document.createElement("summary");
+      summary.append(span("pageinfo-tag", release.version ?? "unreleased"));
+      if (release.date) {
+        summary.append(" ", span("pageinfo-date", release.date));
+      }
+      const unit = count === 1 ? "commit" : "commits";
+      summary.append(" · ", span("pageinfo-meta", `${count} ${unit}`));
+
+      const details = document.createElement("details");
+      details.className = "changelog-release";
+      details.open = i === 0;
+      details.append(summary);
+      for (const group of release.groups) {
+        const h3 = document.createElement("h3");
+        h3.textContent = group.name;
+        const ul = document.createElement("ul");
+        ul.append(...group.commits.map((c) => commitItem(c, repository)));
+        details.append(h3, ul);
+      }
+      return details;
+    }),
+  );
+};
+
+// changelog 는 처음 펼칠 때 한 번만 불러온다
+const setupChangelog = (details, el, repository) => {
+  details.addEventListener("toggle", () => {
+    if (!details.open || el.childElementCount > 0) return;
+    get("/changelog.json")
+      .then((res) => renderChangelog(el, res.data, repository))
+      .catch((err) => {
+        el.replaceChildren(span("error", `changelog: ${err.message}`));
+      });
+  });
+};
+
+export const loadPageInfo = () => {
   const build_info = document.getElementById("build_info");
   if (build_info) {
     renderBuildInfo(
@@ -120,9 +190,9 @@ export const loadPageInfo = async () => {
     renderPackageInfo(package_info, packageJSON);
   }
 
-  const package_json = document.getElementById("package_json");
-  if (package_json) {
-    const text = JSON.stringify(packageJSON, null, 2);
-    package_json.innerHTML = await codeToHtml(text, "json");
+  const changelog_details = document.getElementById("changelog_details");
+  const changelog = document.getElementById("changelog");
+  if (changelog_details && changelog) {
+    setupChangelog(changelog_details, changelog, packageJSON.repository);
   }
 };

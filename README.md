@@ -43,10 +43,11 @@ bun run preview
 ## CHANGELOG / 릴리스
 
 [git-cliff](https://git-cliff.org) 로 커밋 이력에서 CHANGELOG.md 와 GitHub Release 노트를 만든다. 설정은 `cliff.toml`.
+빌드할 때도 git-cliff 로 `dist/changelog.json` 을 만들어 pageinfo 의 changelog 에 최근 것(unreleased 가 있으면 unreleased, 없으면 최신 태그)만 보여준다.
 
 ```bash
-# 설치
-brew install git-cliff rumdl
+# git-cliff 는 devDependencies 로 설치된다(bun install), CHANGELOG.md 포맷용 rumdl 만 따로 설치
+brew install rumdl
 
 # 다음 버전 확인(conventional commits 기준)
 git cliff --bumped-version

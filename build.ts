@@ -1,5 +1,19 @@
 import { $ } from "bun";
 import { formatLocalDateTime } from "./src/buildinfo.js";
+import { latestChangelog } from "./src/changelog.js";
+
+// pageinfo changelog: git-cliff(devDependencies, cliff.toml)로 커밋 이력을 그룹별로 정리
+// unreleased 커밋이 있으면 unreleased, 없으면 최신 태그 릴리스 하나만 보여준다
+// 태그가 있어야 릴리스가 나뉘므로 github action checkout 은 fetch-depth: 0 이어야 한다
+export async function getChangelog() {
+  try {
+    const context = await $`bunx git-cliff --context`.quiet().json();
+    return latestChangelog(context);
+  } catch {
+    console.warn("git-cliff failed, changelog is empty.");
+    return [];
+  }
+}
 
 async function getGitInfo() {
   try {
@@ -88,6 +102,7 @@ if (import.meta.main) {
 
   // vite publicDir 처럼 src/public(partials, images 등 고정 경로 파일)은 그대로 복사
   await $`cp -R src/public/. dist`;
+  await Bun.write("dist/changelog.json", JSON.stringify(await getChangelog()));
   for (const route of spaRoutes) {
     await Bun.write(`dist${route}.html`, Bun.file("dist/index.html"));
   }

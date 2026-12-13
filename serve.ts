@@ -1,4 +1,4 @@
-import { spaRoutes } from "./build.ts";
+import { getChangelog, spaRoutes } from "./build.ts";
 import index from "./src/index.html";
 
 // bun serve.ts         : 개발 서버(HMR), 번들 설정(plugins, define)은 bunfig.toml [serve.static]
@@ -11,7 +11,11 @@ const server = Bun.serve({
   port: 8080,
   routes: preview
     ? {}
-    : Object.fromEntries(["/", ...spaRoutes].map((r) => [r, index])),
+    : {
+        ...Object.fromEntries(["/", ...spaRoutes].map((r) => [r, index])),
+        // 빌드는 dist/changelog.json 을 만들고, 개발 서버는 요청마다 만든다
+        "/changelog.json": async () => Response.json(await getChangelog()),
+      },
   async fetch(req) {
     const { pathname } = new URL(req.url);
     for (const path of [
