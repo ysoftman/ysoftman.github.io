@@ -42,24 +42,20 @@ bun run preview
 
 ## CHANGELOG / 릴리스
 
-[git-cliff](https://git-cliff.org) 로 커밋 이력에서 CHANGELOG.md 와 GitHub Release 노트를 만든다. 설정은 `cliff.toml`.
+릴리스 노트는 [git-cliff](https://git-cliff.org)로 커밋 이력에서 생성한다(설정: `cliff.toml`). 버전 태그(`0.3.0` 처럼 `v` 없는 semver)를 올리면 release workflow(`.github/workflows/release.yaml`)가 그 태그의 변경 내용으로 GitHub 릴리스를 만든다. 릴리스가 이미 있으면 노트만 갱신한다.
 빌드할 때도 git-cliff 로 `dist/changelog.json` 을 만들어 pageinfo 의 changelog 에 최근 것(unreleased 가 있으면 unreleased, 없으면 최신 태그)만 보여준다.
+예: 0.3.0 릴리스 (macOS, `pbcopy`/`pbpaste` 사용)
 
 ```bash
-# git-cliff 는 devDependencies 로 설치된다(bun install), CHANGELOG.md 포맷용 rumdl 만 따로 설치
-brew install rumdl
-
 # 다음 버전 확인(conventional commits 기준)
 git cliff --bumped-version
-
-# 새 버전 섹션을 포함해 CHANGELOG.md 갱신
-bun run changelog --tag 0.2.0
-git add CHANGELOG.md
-git commit -m "chore(release): prepare for 0.2.0"
-
-# 태그를 푸시하면 release workflow 가 git-cliff 로 GitHub Release 노트를 만든다
-git tag 0.2.0
-git push origin main 0.2.0
+# 버전 태그를 만들고 main 과 함께 원격에 올리면 release workflow 가 GitHub 릴리스를 만든다
+git tag 0.3.0
+git push origin main 0.3.0
+# 가장 최근 태그 버전의 변경 내용만, changelog header 없이 클립보드에 복사
+git cliff --strip all --latest | pbcopy
+# 노트를 고쳐야 하면 클립보드 내용(필요하면 고친 뒤)으로 GitHub 릴리스 노트를 바꾼다
+gh release edit 0.3.0 --notes "$(pbpaste)"
 ```
 
 ## 빌드 배포
